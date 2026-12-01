@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Facts-only mutual fund FAQ assistant grounded in selected HDFC Mutual Fund pages on Groww." />
+    <title>Mutual Fund FAQ Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">MF</div>
+          <div>
+            <h1>Mutual Fund FAQ Assistant</h1>
+            <p class="tagline">Facts from selected HDFC Mutual Fund pages on Groww</p>
+          </div>
+        </div>
+        <p class="facts-note" role="note">Facts-only. No investment advice.</p>
+      </header>
+
+      <main class="chat-area" id="chat" aria-label="Conversation">
+        <section class="welcome-card">
+          <h2>Hello there 👋</h2>
+          <p>
+            Ask me a factual question about an HDFC Mutual Fund scheme. I answer only from
+            selected official public Groww pages and show one source with every answer.
+          </p>
+        </section>
+
+        <section class="examples" aria-label="Example questions">
+          <p class="examples-label">Try an example</p>
+          <div class="example-list" id="example-list">
+            <button type="button" class="example" data-question="What is the expense ratio of HDFC Large Cap Fund Direct Growth?">
+              Expense ratio · Large Cap
+            </button>
+            <button type="button" class="example" data-question="What is the minimum SIP for HDFC ELSS Tax Saver Fund Direct Plan Growth?">
+              Minimum SIP · ELSS
+            </button>
+            <button type="button" class="example" data-question="What is the exit load for HDFC Mid Cap Fund Direct Growth?">
+              Exit load · Mid Cap
+            </button>
+          </div>
+        </section>
+
+        <div class="messages" id="messages" aria-live="polite" aria-atomic="false"></div>
+      </main>
+
+      <footer class="composer-area">
+        <p class="disclaimer">
+          This assistant provides factual information from selected official public sources only.
+          It does not provide investment advice, recommendations, or portfolio guidance. Please
+          verify details on the official source before making decisions.
+        </p>
+
+        <form class="composer" id="chat-form" novalidate>
+          <div class="input-wrap">
+            <label class="sr-only" for="question">Your question</label>
+            <textarea
+              id="question"
+              name="question"
+              rows="1"
+              maxlength="1000"
+              autocomplete="off"
+              placeholder="Ask a factual question…"
+            ></textarea>
+            <p class="input-error" id="input-error" role="alert" hidden></p>
+          </div>
+          <button class="send-button" id="send" type="submit">
+            <span>Send</span>
+            <span aria-hidden="true">➤</span>
+          </button>
+        </form>
+
+        <details class="connection">
+          <summary>Connection settings</summary>
+          <label for="api-base">Backend URL</label>
+          <input id="api-base" type="url" spellcheck="false" autocomplete="off" />
+        </details>
+      </footer>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
