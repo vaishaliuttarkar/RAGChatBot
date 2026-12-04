@@ -1,6 +1,13 @@
-"""Phase 3: ChromaDB persistent vector store.
+"""Phase 3: ChromaDB vector store.
 
 Stores chunk text, embeddings, and citation metadata for approved sources.
+
+Supports two modes:
+
+- ``local``  - ``PersistentClient`` on a writable directory (dev, Docker,
+  Render/Railway/Fly.io). On Vercel the bundled index is copied to ``/tmp``.
+- ``cloud``  - ``CloudClient`` against Chroma Cloud (optional, useful when a
+  persistent shared index is preferred over the bundled one).
 """
 
 from __future__ import annotations
@@ -19,6 +26,7 @@ from backend.ingestion.chunker import Chunk
 logger = logging.getLogger(__name__)
 
 REQUIRED_METADATA = ("url", "page_title", "chunk_index", "retrieved_at", "doc_id")
+VALID_MODES = frozenset({"local", "cloud"})
 
 # Chroma 1.x keeps native SQLite/vector files open until the client is
 # garbage-collected. Track clients so temporary stores can be closed in tests.
@@ -34,33 +42,60 @@ def _close_open_clients() -> None:
             pass
 
 
+def _create_client(mode: str, persist_dir: Path, *, allow_reset: bool) -> Any:
+    """Create a Chroma client for the requested mode."""
+    if mode == "cloud":
+        kwargs: dict[str, Any] = {
+            "api_key": settings.chroma_api_key,
+            "cloud_host": settings.chroma_host or "api.trychroma.com",
+        }
+        if settings.chroma_tenant:
+            kwargs["tenant"] = settings.chroma_tenant
+        if settings.chroma_database:
+            kwargs["database"] = settings.chroma_database
+        logger.info(
+            "Connecting to Chroma Cloud: host=%s tenant=%s database=%s",
+            kwargs["cloud_host"],
+            kwargs.get("tenant", "<inferred>"),
+            kwargs.get("database", "<inferred>"),
+        )
+        return chromadb.CloudClient(**kwargs)
+
+    persist_dir.mkdir(parents=True, exist_ok=True)
+    return chromadb.PersistentClient(
+        path=str(persist_dir),
+        settings=chromadb.Settings(allow_reset=allow_reset),
+    )
+
+
 class VectorStore:
-    """Wrapper around a persistent ChromaDB collection."""
+    """Wrapper around a ChromaDB collection (local or cloud)."""
 
     def __init__(
         self,
         persist_dir: str | Path | None = None,
         collection_name: str | None = None,
         *,
+        mode: str | None = None,
         allow_reset: bool = False,
     ) -> None:
-        self.persist_dir = Path(persist_dir or settings.chroma_path())
-        self.persist_dir.mkdir(parents=True, exist_ok=True)
+        self.mode = mode or settings.chroma_mode
+        if self.mode not in VALID_MODES:
+            raise ValueError(f"CHROMA_MODE must be one of {sorted(VALID_MODES)}, got {self.mode!r}")
+
+        self.persist_dir = Path(persist_dir or settings.chroma_runtime_path())
         self.collection_name = collection_name or settings.chroma_collection_name
 
-        self._client = chromadb.PersistentClient(
-            path=str(self.persist_dir),
-            settings=chromadb.Settings(allow_reset=allow_reset),
-        )
+        self._client = _create_client(self.mode, self.persist_dir, allow_reset=allow_reset)
         _open_clients.add(self._client)
         self._collection = self._client.get_or_create_collection(
             name=self.collection_name,
             metadata={"hnsw:space": "cosine"},
         )
         logger.info(
-            "Chroma collection ready: name=%s path=%s count=%s",
+            "Chroma collection ready: mode=%s name=%s count=%s",
+            self.mode,
             self.collection_name,
-            self.persist_dir,
             self.count(),
         )
 

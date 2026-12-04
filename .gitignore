@@ -25,9 +25,14 @@ yarn-debug.log*
 yarn-error.log*
 
 # Project data/artifacts
-chroma_db/
+# chroma_db/ is committed intentionally so the Vercel bundle contains the
+# pre-built index; it is copied to /tmp at runtime on serverless hosts.
 *.sqlite3
 *.db
+!chroma_db/chroma.sqlite3
+
+# FastEmbed model cache (downloaded during the Vercel build)
+models/
 
 # OS/editor
 .DS_Store

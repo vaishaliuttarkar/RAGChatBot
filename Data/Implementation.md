@@ -95,7 +95,7 @@ Build with RAG/
   - `CHROMA_COLLECTION_NAME=mf_faq`
   - `TOP_K=4`
 - [x] Create `.gitignore` for `.env`, `chroma_db/`, `__pycache__/`, `node_modules/`, build artifacts.
-- [x] Add backend dependencies in `requirements.txt` (expected): `fastapi`, `uvicorn`, `chromadb`, `sentence-transformers`, `groq`, `requests`/`httpx`, `beautifulsoup4`, `python-dotenv`, `pydantic`.
+- [x] Add runtime dependencies in `requirements.txt`: `fastapi`, `chromadb`, `fastembed` (ONNX), `groq`, `httpx`, `beautifulsoup4`, `python-dotenv`, `pydantic`. Local dev adds `uvicorn`/`pytest` via `requirements-dev.txt`.
 - [x] Implement `config.py` with:
   - Approved URL allowlist.
   - Model/vector DB settings.

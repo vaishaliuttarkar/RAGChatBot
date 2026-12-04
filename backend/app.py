@@ -198,6 +198,12 @@ def health(store: VectorStore = Depends(get_store)) -> HealthResponse:
     )
 
 
+@app.get("/health", include_in_schema=False)
+def health_alias(store: VectorStore = Depends(get_store)) -> HealthResponse:
+    """Alias used by some deployment platforms' health probes."""
+    return health(store)
+
+
 @app.post("/api/chat")
 def chat(
     payload: ChatRequest,
@@ -230,6 +236,12 @@ def chat(
 
 def _ensure_local_ingest(request: Request) -> None:
     """Restrict ingestion to localhost and an optional shared token."""
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Ingestion is disabled in serverless deployments.",
+        )
+
     client_host = request.client.host if request.client else ""
     if client_host not in LOCAL_HOSTS:
         raise HTTPException(

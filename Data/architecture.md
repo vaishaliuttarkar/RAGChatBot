@@ -137,7 +137,7 @@ The RAG pipeline is split into explicit stages. Ingestion stages (1–3) run off
 - **Module:** `ingestion/embedder.py`
 - **Model:** `all-MiniLM-L6-v2`.
 - **Input:** Chunk text.
-- **Process:** Generate dense embeddings locally via sentence-transformers (or equivalent).
+- **Process:** Generate dense embeddings locally via FastEmbed's ONNX runtime (keeps the Vercel bundle small).
 - **Output:** Embedding vectors stored with chunk text and metadata.
 
 #### Stage 4 — Retrieval

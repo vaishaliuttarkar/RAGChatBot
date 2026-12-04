@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python -m backend.scripts.prefetch_model",
+  "functions": {
+    "app.py": {
+      "maxDuration": 300,
+      "includeFiles": [
+        "backend/**",
+        "frontend/**",
+        "chroma_db/**",
+        "models/**"
+      ]
+    }
+  }
+}
