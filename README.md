@@ -1,3 +1,5 @@
+###Live App: [Open RAG ChatGPT](https://ragchatbot-pxw9.onrender.com)
+
 # Mutual Fund FAQ Assistant (RAG Demo)
 
 A small, facts-only FAQ assistant for selected **HDFC Mutual Fund** schemes on Groww.
